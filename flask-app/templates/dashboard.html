@@ -1,0 +1,49 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="page-head">
+  <div class="profile-head">
+    {{ ui.avatar(user, 'avatar avatar-lg') }}
+    <div>
+      <h1>{{ ui.display_name(user) }}</h1>
+      <p class="muted">{{ user.get('email') or user.get('preferred_username') }}</p>
+      <div class="chips">{% for role in roles %}<span class="badge badge-blue">{{ role }}</span>{% else %}<span class="badge badge-muted">No role</span>{% endfor %}</div>
+    </div>
+  </div>
+  <a class="btn btn-secondary" href="{{ account_console_url }}" target="_blank" rel="noopener noreferrer">{{ ui.icon('key', 'icon icon-sm') }}Manage password &amp; 2-step</a>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-head"><h2>Profile</h2><span class="badge badge-green">Verified by Northstar SSO</span></div>
+    <dl class="details">
+      <dt>Username</dt><dd>{{ user.get('preferred_username') }}</dd>
+      <dt>Full name</dt><dd>{{ user.get('name') or '—' }}</dd>
+      <dt>Email</dt><dd>{{ user.get('email') or '—' }}</dd>
+      <dt>Roles</dt><dd>{{ roles|join(', ') if roles else '—' }}</dd>
+      <dt>User ID</dt><dd class="mono">{{ user.get('sub') }}</dd>
+    </dl>
+    <p class="hint">Profile details come from your Northstar identity. To change them, use Password &amp; 2-step.</p>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>Current session</h2><span class="badge badge-green"><span class="live-dot"></span>Active</span></div>
+    <dl class="details">
+      <dt>Verified at</dt><dd>{{ user.get('auth_time')|utc }}</dd>
+      <dt>Signed in here</dt><dd>{{ login_at|utc }}</dd>
+      <dt>Ends by</dt><dd>{{ (login_at + max_age)|utc }} <small>(8-hour limit)</small></dd>
+      <dt>Inactivity timeout</dt><dd>{% if idle_seconds and idle_seconds > 0 %}{{ (idle_seconds / 60)|round|int }} min left <small>(resets when you use the app)</small>{% else %}—{% endif %}</dd>
+      <dt>Sign-in method</dt><dd>Single sign-on with two-step verification</dd>
+    </dl>
+    <a class="btn btn-danger-ghost btn-block" href="{{ url_for('logout') }}">{{ ui.icon('logout', 'icon icon-sm') }}Sign out of all Northstar apps</a>
+  </section>
+</div>
+
+<section class="card section">
+  <div class="card-head"><h2>How your account is protected</h2></div>
+  <div class="feature-grid">
+    <div><span class="app-icon app-icon-blue">{{ ui.icon('shield') }}</span><strong>Two-step verification</strong><p>Every sign-in needs your password or Google account plus a code from your authenticator app.</p></div>
+    <div><span class="app-icon app-icon-green">{{ ui.icon('lock') }}</span><strong>Password never shared</strong><p>You sign in on the Northstar identity page. This app only receives a signed token, never your password.</p></div>
+    <div><span class="app-icon app-icon-amber">{{ ui.icon('clock') }}</span><strong>Automatic sign-out</strong><p>Sessions end after 30 minutes of inactivity or 8 hours, and signing out ends your session in Files too.</p></div>
+  </div>
+</section>
+{% endblock %}

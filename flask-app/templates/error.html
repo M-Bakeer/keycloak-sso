@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui %}
+{% block title %}{{ code }} · Northstar Workspace{% endblock %}
+{% block body_class %}page-error{% endblock %}
+{% block body %}
+<div class="error-page">
+  <a class="brand" href="{{ url_for('index') }}">
+    <span class="brand-logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2 14.4 9.6 22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg></span>
+    <span class="brand-text">Northstar<small>Workspace</small></span>
+  </a>
+  <div class="card error-card">
+    <span class="error-code">{{ code }}</span>
+    <h1>{{ title }}</h1>
+    <p class="muted">{{ message }}</p>
+    <div class="error-actions">
+      <a class="btn btn-primary" href="{{ url_for('index') }}">Go to Home</a>
+      {% if not user %}<a class="btn btn-secondary" href="{{ url_for('login') }}">Sign in</a>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

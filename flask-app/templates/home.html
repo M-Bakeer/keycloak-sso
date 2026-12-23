@@ -1,0 +1,71 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">{{ today }}</p>
+    <h1>Welcome back, {{ user.get('given_name') or user.get('preferred_username') }}</h1>
+    <p class="muted">Here is what's available to you today.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="section-head"><h2>Your apps</h2></div>
+  <div class="app-grid">
+    <a class="app-tile" href="{{ nextcloud_url }}" target="_blank" rel="noopener noreferrer">
+      <span class="app-icon app-icon-blue">{{ ui.icon('folder') }}</span>
+      <span class="app-body"><strong>Files</strong><small>Documents and shared folders in Nextcloud</small></span>
+      <span class="app-meta">{{ ui.icon('external', 'icon icon-sm') }}</span>
+    </a>
+    <a class="app-tile" href="{{ url_for('dashboard') }}">
+      <span class="app-icon app-icon-green">{{ ui.icon('user') }}</span>
+      <span class="app-body"><strong>My account</strong><small>Profile, roles and your current session</small></span>
+      <span class="app-meta">{{ ui.icon('arrow', 'icon icon-sm') }}</span>
+    </a>
+    <a class="app-tile" href="{{ account_console_url }}" target="_blank" rel="noopener noreferrer">
+      <span class="app-icon app-icon-amber">{{ ui.icon('key') }}</span>
+      <span class="app-body"><strong>Password &amp; 2-step</strong><small>Change password, authenticator and linked accounts</small></span>
+      <span class="app-meta">{{ ui.icon('external', 'icon icon-sm') }}</span>
+    </a>
+    {% if 'Administrator' in roles %}
+    <a class="app-tile" href="{{ url_for('admin') }}">
+      <span class="app-icon app-icon-violet">{{ ui.icon('settings') }}</span>
+      <span class="app-body"><strong>Admin console</strong><small>Active sessions and security settings</small></span>
+      <span class="app-meta">{{ ui.icon('arrow', 'icon icon-sm') }}</span>
+    </a>
+    {% endif %}
+  </div>
+</section>
+
+<div class="grid-2-1">
+  <section class="card">
+    <div class="card-head"><h2>{{ ui.icon('megaphone', 'icon icon-sm') }}Company updates</h2></div>
+    <ul class="feed">
+      <li>
+        <span class="feed-dot feed-dot-green"></span>
+        <div><strong>Sign in with Google is now available</strong><p>You can use your Google account on the Northstar sign-in page. Two-step verification still applies.</p></div>
+        <span class="feed-tag">Security</span>
+      </li>
+      <li>
+        <span class="feed-dot"></span>
+        <div><strong>Team files have moved to Northstar Files</strong><p>Shared folders now live in Nextcloud and open with your Northstar account.</p></div>
+        <span class="feed-tag">IT</span>
+      </li>
+      <li>
+        <span class="feed-dot feed-dot-amber"></span>
+        <div><strong>Two-step verification is required for everyone</strong><p>Keep your authenticator app on your phone. Contact IT if you replace your phone.</p></div>
+        <span class="feed-tag">Policy</span>
+      </li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><h2>{{ ui.icon('shield', 'icon icon-sm') }}Account security</h2></div>
+    <ul class="status-list">
+      <li><span class="status-ok">{{ ui.icon('check', 'icon icon-xs') }}</span><div><strong>Two-step verification</strong><small>On · authenticator app</small></div></li>
+      <li><span class="status-ok">{{ ui.icon('check', 'icon icon-xs') }}</span><div><strong>Single sign-on</strong><small>Signed in through Northstar SSO</small></div></li>
+      <li><span class="status-info">{{ ui.icon('clock', 'icon icon-xs') }}</span><div><strong>Session ends by</strong><small>{{ (login_at + max_age)|utc }}</small></div></li>
+    </ul>
+    <a class="btn btn-secondary btn-block" href="{{ url_for('dashboard') }}">View session details</a>
+  </section>
+</div>
+{% endblock %}

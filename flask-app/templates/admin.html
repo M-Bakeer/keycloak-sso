@@ -1,0 +1,49 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <p class="eyebrow">Administration</p>
+    <h1>Admin console</h1>
+    <p class="muted">Live sessions in Northstar and the security policy applied to every account.</p>
+  </div>
+  <a class="btn btn-secondary" href="{{ kc_admin_url }}" target="_blank" rel="noopener noreferrer">{{ ui.icon('users', 'icon icon-sm') }}Manage users in Keycloak</a>
+</div>
+
+<div class="stat-grid">
+  <div class="card stat"><span class="stat-label">Signed-in sessions</span><strong>{{ sessions|length }}</strong><small>Across all users</small></div>
+  <div class="card stat"><span class="stat-label">Sign-ins in progress</span><strong>{{ pre_login }}</strong><small>Waiting for the identity provider</small></div>
+  <div class="card stat"><span class="stat-label">Single-logout links</span><strong>{{ indexed }}</strong><small>Sessions Keycloak can end remotely</small></div>
+</div>
+
+<section class="card section">
+  <div class="card-head"><h2>Active sessions</h2><span class="muted small">Session IDs and tokens are never shown</span></div>
+  <div class="table-wrap">
+    <table class="table">
+      <thead><tr><th>User</th><th>Role</th><th>Signed in</th><th>Inactivity timeout</th><th>Ends by</th></tr></thead>
+      <tbody>
+      {% for s in sessions %}
+        <tr>
+          <td><span class="cell-user"><span class="avatar avatar-xs">{{ (s.username or '?')[:1]|upper }}</span>{{ s.username }}{% if s.current %}<span class="badge badge-blue">You</span>{% endif %}</span></td>
+          <td>{% for r in s.roles %}<span class="badge {{ 'badge-violet' if r == 'Administrator' else 'badge-muted' }}">{{ r }}</span>{% else %}—{% endfor %}</td>
+          <td>{{ s.login_at|utc }}</td>
+          <td>{{ (s.idle_seconds / 60)|round|int }} min</td>
+          <td>{{ (s.login_at + max_age)|utc if s.login_at else '—' }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="5" class="empty">No one is signed in.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card section">
+  <div class="card-head"><h2>Security policy</h2><span class="badge badge-green">Enforced</span></div>
+  <div class="policy-grid">
+    <div><strong>Two-step verification</strong><p>Required for every account, including Google and self-registered users.</p></div>
+    <div><strong>Passwords</strong><p>At least 12 characters with upper and lower case, a digit and a symbol.</p></div>
+    <div><strong>Sessions</strong><p>30-minute inactivity timeout, 8-hour maximum, new session ID at sign-in.</p></div>
+    <div><strong>Single logout</strong><p>Signing out of Northstar or Files ends the session in both.</p></div>
+  </div>
+</section>
+{% endblock %}

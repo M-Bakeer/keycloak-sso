@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% import "_ui.html" as ui %}
+{% block title %}{{ page_title }} · Northstar Workspace{% endblock %}
+{% block body %}
+<div class="app">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('index') }}">
+      <span class="brand-logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2 14.4 9.6 22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4z"/></svg></span>
+      <span class="brand-text">Northstar<small>Workspace</small></span>
+    </a>
+
+    <nav class="nav" aria-label="Main">
+      <p class="nav-label">Workspace</p>
+      <a class="nav-link{% if active == 'home' %} is-active{% endif %}" href="{{ url_for('index') }}">{{ ui.icon('home') }}Home</a>
+      <a class="nav-link" href="{{ nextcloud_url }}" target="_blank" rel="noopener noreferrer">{{ ui.icon('folder') }}Files<span class="nav-ext">{{ ui.icon('external', 'icon icon-xs') }}</span></a>
+      <p class="nav-label">Account</p>
+      <a class="nav-link{% if active == 'account' %} is-active{% endif %}" href="{{ url_for('dashboard') }}">{{ ui.icon('user') }}My account</a>
+      <a class="nav-link" href="{{ account_console_url }}" target="_blank" rel="noopener noreferrer">{{ ui.icon('key') }}Password &amp; 2-step<span class="nav-ext">{{ ui.icon('external', 'icon icon-xs') }}</span></a>
+      {% if 'Administrator' in roles %}
+      <p class="nav-label">Administration</p>
+      <a class="nav-link{% if active == 'admin' %} is-active{% endif %}" href="{{ url_for('admin') }}">{{ ui.icon('settings') }}Admin console</a>
+      {% endif %}
+    </nav>
+
+    <div class="sidebar-user">
+      {{ ui.avatar(user) }}
+      <div class="sidebar-user-text"><strong>{{ ui.display_name(user) }}</strong><small>{{ 'Administrator' if 'Administrator' in roles else 'Member' }}</small></div>
+      <a class="icon-button" href="{{ url_for('logout') }}" title="Sign out" aria-label="Sign out">{{ ui.icon('logout') }}</a>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-title">
+        <span class="crumb">Northstar</span><span class="crumb-sep">/</span><span>{{ page_title }}</span>
+      </div>
+      <div class="topbar-actions">
+        <span class="badge badge-muted">Demo environment</span>
+        <details class="user-menu">
+          <summary aria-label="Account menu">{{ ui.avatar(user, 'avatar avatar-sm') }}<span class="user-menu-name">{{ user.get('given_name') or user.get('preferred_username') }}</span>{{ ui.icon('chevron', 'icon icon-xs') }}</summary>
+          <div class="menu">
+            <div class="menu-head"><strong>{{ ui.display_name(user) }}</strong><small>{{ user.get('email') or user.get('preferred_username') }}</small></div>
+            <a href="{{ url_for('dashboard') }}">{{ ui.icon('user') }}My account</a>
+            <a href="{{ account_console_url }}" target="_blank" rel="noopener noreferrer">{{ ui.icon('key') }}Password &amp; 2-step</a>
+            {% if 'Administrator' in roles %}<a href="{{ url_for('admin') }}">{{ ui.icon('settings') }}Admin console</a>{% endif %}
+            <a class="menu-danger" href="{{ url_for('logout') }}">{{ ui.icon('logout') }}Sign out</a>
+          </div>
+        </details>
+      </div>
+    </header>
+
+    <main class="content">
+      {% block content %}{% endblock %}
+    </main>
+    <footer class="footer">
+      <span>© Northstar Workspace · course demonstration</span>
+      <span class="footer-secure">{{ ui.icon('lock', 'icon icon-xs') }} Signed in with Keycloak SSO · realm {{ realm }}</span>
+    </footer>
+  </div>
+</div>
+{% endblock %}

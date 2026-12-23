@@ -1,0 +1,9 @@
+services:
+  custom-webapp:
+    build: .
+    container_name: asm-custom-webapp
+    restart: unless-stopped
+    env_file: .env
+    # Kali is Linux: host networking lets this container reach Keycloak's
+    # published localhost:8080 endpoint using the same issuer as the browser.
+    network_mode: host
